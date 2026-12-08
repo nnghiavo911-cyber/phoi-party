@@ -27,12 +27,13 @@ function loadConfig(userDir) {
  * @param {number} [o.port]
  * @param {(port:number, info:{reloaded:boolean})=>void} [o.onCoreReady]
  */
-async function boot({ userDir, shellVersion, port = Number(process.env.PHOI_PORT) || 47800, onCoreReady, log = console.log }) {
+async function boot({ userDir, shellVersion, port = Number(process.env.PHOI_PORT) || 47800, onCoreReady, electron = null, onQuit = null, log = console.log }) {
   const cfg = loadConfig(userDir);
   const bundledDir = path.join(__dirname, '..', 'core');
   const updater = new Updater({ config: cfg, bundledDir, userDir, shellVersion, log });
   let core = null;
   let lastState = null;
+  const memo = {}; // trạng thái giữ lại qua mỗi lần nạp lại lõi (cửa sổ đang mở…)
 
   async function loadCore(reloaded = false) {
     const dir = updater.activeDir();
@@ -42,13 +43,15 @@ async function boot({ userDir, shellVersion, port = Number(process.env.PHOI_PORT
     }
     const Core = require(path.join(dir, 'server.js'));
     core = Core.create({
-      deps: { WebSocket, WebSocketServer, QRCode },
+      deps: { WebSocket, WebSocketServer, QRCode, electron },
       dataDir: userDir,
       coreDir: dir,
       port: core ? core.port : port,
       log,
       host: {
         shellVersion,
+        memo,
+        quit: () => onQuit && onQuit(),
         get repo() { return /OWNER/.test(cfg.repo || '') ? null : cfg.repo; },
         checkUpdate: (manual) => updater.check(manual),
         setRepo: (repo) => {
@@ -82,6 +85,7 @@ async function boot({ userDir, shellVersion, port = Number(process.env.PHOI_PORT
   updater.start();
   return {
     get port() { return core.port; },
+    get core() { return core; },
     updater,
     stop: async () => { updater.stop(); await core.stop('quit'); },
   };

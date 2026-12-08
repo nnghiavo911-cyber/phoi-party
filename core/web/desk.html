@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Phổi Party</title>
+  <link rel="icon" href="icon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="desk/desk.css" />
+</head>
+<body>
+  <div class="shell">
+    <aside class="side">
+      <div class="logo"><canvas id="logoHat" width="128" height="80"></canvas><b>Phổi<br>Party</b></div>
+      <nav class="nav" id="nav">
+        <button data-tab="items" class="is-on"><i>01</i>Kho đồ</button>
+        <button data-tab="people"><i>02</i>Trong mạng <span class="pill" id="peopleCount">0</span></button>
+        <button data-tab="settings"><i>03</i>Cài đặt</button>
+        <button data-tab="update"><i>04</i>Cập nhật <span class="pill warn" id="updDot" hidden>!</span></button>
+      </nav>
+      <div class="me" id="meCard">
+        <span class="ava" id="meAva">🤠</span>
+        <div><b id="meName">—</b><small id="meHost">—</small></div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <!-- KHO ĐỒ -->
+      <section class="tab is-on" data-tab="items">
+        <header class="head">
+          <h1>Kho đồ</h1>
+          <p>Chọn một món — cửa sổ này thu gọn, món đồ hiện thẳng trên desktop. Bạn vẫn làm việc bình thường với Figma, Chrome, Finder…</p>
+        </header>
+        <div class="cards" id="cards"></div>
+        <div class="tipbar">
+          <span class="tip-hat" aria-hidden="true"></span>
+          <div><b>Không cần mở cửa sổ này khi chơi.</b> Dùng biểu tượng mũ cao bồi trên <span id="trayWord">menu bar</span> hoặc phím tắt. Giữ chuột lên món đồ trên desktop để dùng.</div>
+          <button class="btn ghost" id="exitBtn" hidden>Cất món đồ</button>
+        </div>
+      </section>
+
+      <!-- TRONG MẠNG -->
+      <section class="tab" data-tab="people">
+        <header class="head">
+          <h1>Trong mạng</h1>
+          <p>Mọi máy cùng Wi‑Fi tự thấy nhau. Chọn người nhận rồi rít / thổi / chuyền bóng trên desktop — hoặc gửi nhanh ngay ở đây.</p>
+        </header>
+        <div class="target-row">
+          <span>Người nhận hiện tại:</span>
+          <b id="targetName">chưa chọn</b>
+          <button class="btn small" id="targetAll">Mọi người</button>
+          <button class="btn small ghost" id="targetNone">Bỏ chọn</button>
+        </div>
+        <ul class="people" id="people"></ul>
+        <div class="invite">
+          <div>
+            <h3>Mời điện thoại / máy chưa cài</h3>
+            <p>Cùng Wi‑Fi, mở trình duyệt và vào:</p>
+            <div class="url" id="inviteUrl">—</div>
+            <form class="row" id="addPeer">
+              <input id="addPeerInput" placeholder="Không tự thấy? Nhập IP máy kia" autocomplete="off" spellcheck="false" />
+              <button class="btn small">Nối</button>
+            </form>
+          </div>
+          <img class="qr" id="inviteQr" alt="Mã QR" hidden />
+        </div>
+      </section>
+
+      <!-- CÀI ĐẶT -->
+      <section class="tab" data-tab="settings">
+        <header class="head"><h1>Cài đặt</h1></header>
+        <div class="grid2">
+          <div class="panel">
+            <h3>Bạn là ai</h3>
+            <label class="field"><span>Tên hiển thị</span><input id="nameInput" maxlength="24" /></label>
+            <div class="field"><span>Hình đại diện</span><div class="avatars" id="avatars"></div></div>
+          </div>
+          <div class="panel">
+            <h3>Nhận tương tác</h3>
+            <div class="seg" id="receiveSeg">
+              <button data-v="all">Tất cả</button><button data-v="reacts">Chỉ cảm xúc</button><button data-v="none">Không nhận</button>
+            </div>
+            <label class="switch"><input type="checkbox" id="dnd" /><span>Không làm phiền</span></label>
+            <label class="field"><span>Chống spam: tối đa <b id="rateVal">8</b> lần / 10 giây mỗi người</span><input type="range" id="rate" min="1" max="30" step="1" /></label>
+            <p class="muted">Tắt tiếng hoặc chặn từng người ở mục “Trong mạng”.</p>
+            <div class="blocked" id="blockedList"></div>
+          </div>
+          <div class="panel">
+            <h3>Hiển thị trên desktop</h3>
+            <label class="field"><span>Kích thước món đồ <b id="scaleVal"></b></span><input type="range" id="scale" min="0.5" max="1.8" step="0.05" /></label>
+            <label class="field"><span>Vị trí ngang <b id="offXVal"></b></span><input type="range" id="offsetX" min="-0.4" max="0.4" step="0.01" /></label>
+            <label class="field"><span>Vị trí dọc <b id="offYVal"></b></span><input type="range" id="offsetY" min="-0.3" max="0.3" step="0.01" /></label>
+            <label class="field"><span>Độ đậm khói & hiệu ứng <b id="smokeVal"></b></span><input type="range" id="smoke" min="0" max="2" step="0.05" /></label>
+            <label class="switch"><input type="checkbox" id="sound" /><span>Âm thanh</span></label>
+            <label class="switch"><input type="checkbox" id="picker" /><span>Bảng chọn nổi trên desktop</span></label>
+            <button class="btn small ghost" id="resetDisplay">Về mặc định</button>
+          </div>
+          <div class="panel">
+            <h3>Phím tắt</h3>
+            <p class="muted">Bấm vào ô rồi nhấn tổ hợp phím mới. Xoá bằng Backspace.</p>
+            <div class="keys" id="keys"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- CẬP NHẬT -->
+      <section class="tab" data-tab="update">
+        <header class="head"><h1>Cập nhật</h1><p>Món đồ, hiệu ứng và giao diện tự cập nhật từ GitHub — có kiểm tra chữ ký trước khi cài.</p></header>
+        <div class="panel wide">
+          <div class="kv"><span>Phiên bản lõi</span><b id="verCore">—</b></div>
+          <div class="kv"><span>Phiên bản app</span><b id="verShell">—</b></div>
+          <div class="kv"><span>Trạng thái</span><b id="updState">—</b></div>
+          <label class="field"><span>Repo GitHub</span>
+            <span class="row"><input id="repoInput" placeholder="ten-tai-khoan/phoi-party" spellcheck="false" autocomplete="off" /><button class="btn small" id="repoSave">Lưu</button></span>
+          </label>
+          <div class="row"><button class="btn" id="checkBtn">Kiểm tra ngay</button><button class="btn ghost" id="releasesBtn">Trang tải bộ cài</button></div>
+          <p class="muted" id="notes"></p>
+        </div>
+      </section>
+    </main>
+  </div>
+  <div class="toasts" id="toasts"></div>
+  <script type="module" src="desk/desk.js"></script>
+</body>
+</html>

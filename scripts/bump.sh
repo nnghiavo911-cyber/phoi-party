@@ -16,6 +16,7 @@ if('$PART'==='major'){a++;b=0;c=0}else if('$PART'==='minor'){b++;c=0}else{c++}
 v.version=[a,b,c].join('.');v.notes=process.argv[1];
 fs.writeFileSync(f,JSON.stringify(v,null,2)+'\n');console.log(v.version)" "$NOTES")
 
+node scripts/sign-core.js   # ký để app chấp nhận bản cập nhật
 git add -A
 git commit -m "core $NEW: $NOTES"
 git push

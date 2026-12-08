@@ -1,5 +1,6 @@
 {
   "repo": "nnghiavo911-cyber/phoi-party",
   "branch": "main",
-  "intervalMin": 5
+  "intervalMin": 5,
+  "publicKey": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEAUh7zYWon558btSpbW/6NoLxPAmRgGbr6pQ8QGiDaOa0=\n-----END PUBLIC KEY-----\n"
 }

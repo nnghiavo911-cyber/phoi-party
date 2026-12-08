@@ -1,0 +1,47 @@
+<!doctype html><meta charset="utf-8"><body>
+<script type="module">
+import { hat, P, S, grain, ink } from '../core/web/items/art.js';
+import { cigarette } from '../core/web/items/cigarette.js';
+const out = {};
+function canvas(w, h = w) { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
+// menu bar macOS: hình mẫu đen (template)
+for (const s of [22, 44]) {
+  const c = canvas(s); const g = c.getContext('2d');
+  hat(g, s / 2, s * 0.55, s * 0.98, { fill: '#000', band: '#000', line: '#000', light: '#000' });
+  // khoét dải băng mũ cho dễ nhận
+  g.globalCompositeOperation = 'destination-out';
+  g.fillRect(s * 0.3, s * 0.52, s * 0.4, s * 0.05);
+  out[s === 22 ? 'trayTemplate.png' : 'trayTemplate@2x.png'] = c.toDataURL('image/png');
+}
+// khay Windows: mũ màu
+for (const s of [16, 32]) {
+  const c = canvas(s); const g = c.getContext('2d');
+  hat(g, s / 2, s * 0.56, s * 1.0);
+  out[s === 16 ? 'tray.png' : 'tray@2x.png'] = c.toDataURL('image/png');
+}
+// icon app 1024
+{
+  const N = 1024; const c = canvas(N); const g = c.getContext('2d');
+  const R = 210;
+  const sq = new Path2D(); sq.roundRect(64, 64, N - 128, N - 128, R);
+  const bg = g.createRadialGradient(N * 0.4, N * 0.35, 40, N * 0.5, N * 0.5, N * 0.62);
+  bg.addColorStop(0, '#8E5F42'); bg.addColorStop(1, P.leather);
+  g.fillStyle = bg; g.fill(sq);
+  grain(g, sq, 0.5, 2.2);
+  // huy hiệu kem
+  g.beginPath(); g.arc(N / 2, N * 0.53, 330, 0, Math.PI * 2); g.fillStyle = P.cream; g.fill();
+  g.lineWidth = 22; g.strokeStyle = P.ink; g.stroke();
+  g.beginPath(); g.arc(N / 2, N * 0.53, 292, 0, Math.PI * 2); g.lineWidth = 10; g.strokeStyle = P.rust; g.stroke();
+  // sợi khói cong phía sau mũ
+  g.lineCap = 'round';
+  g.beginPath(); g.moveTo(N * 0.62, N * 0.62); g.bezierCurveTo(N * 0.5, N * 0.5, N * 0.72, N * 0.4, N * 0.6, N * 0.27);
+  g.lineWidth = 40; g.strokeStyle = P.ink; g.stroke(); g.lineWidth = 22; g.strokeStyle = '#fff8ea'; g.stroke();
+  // mũ cao bồi giữa huy hiệu
+  hat(g, N / 2, N * 0.5, 600);
+  // điếu thuốc nhỏ góc dưới phải, hướng vào giữa (POV)
+  g.save(); g.translate(N * 0.6, N * 0.6); g.rotate(-0.1); cigarette.icon(g, N * 0.3); g.restore();
+  g.lineWidth = 24; g.strokeStyle = P.ink; g.stroke(sq);
+  out['icon.png'] = c.toDataURL('image/png');
+}
+window.__out = out;
+</script>

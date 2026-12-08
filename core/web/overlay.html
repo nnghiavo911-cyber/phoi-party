@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <title>Phổi Party Overlay</title>
+  <link rel="stylesheet" href="overlay/overlay.css" />
+</head>
+<body>
+  <canvas id="back"></canvas>
+  <canvas id="main"></canvas>
+  <canvas id="front"></canvas>
+
+  <div class="toasts" id="toasts"></div>
+
+  <div class="picker" id="picker" hidden>
+    <div class="pk-head" id="pkHead">
+      <canvas class="pk-hat" id="pkHat" width="64" height="40"></canvas>
+      <b>Phổi Party</b>
+      <button class="pk-min" id="pkMin" title="Thu gọn">–</button>
+    </div>
+    <div class="pk-items" id="pkItems"></div>
+    <div class="pk-run" id="pkRun" hidden>
+      <div class="pk-meter"><span id="pkMeterLabel">Phổi</span><i><b id="pkLung"></b></i></div>
+      <div class="pk-acts" id="pkActs"></div>
+      <button class="pk-target" id="pkTarget" title="Đổi người nhận"></button>
+    </div>
+  </div>
+  <button class="pk-badge" id="pkBadge" hidden title="Phổi Party"><canvas width="64" height="40"></canvas></button>
+
+  <script type="module" src="overlay/overlay.js"></script>
+</body>
+</html>

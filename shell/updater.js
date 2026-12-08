@@ -5,7 +5,10 @@
  *  2. Nếu mới hơn bản đang chạy -> tải zip của nhánh, bung riêng core/
  *     vào <userData>/core/<version>, rồi báo "ready" để nạp lại nóng.
  *  3. Bản core cần vỏ mới hơn (minShell) -> báo "needShell", không cài.
+ *  4. Có khoá công khai (config.publicKey) -> chỉ cài khi core/manifest.sig
+ *     là chữ ký Ed25519 hợp lệ của manifest.json và mọi file khớp sha256.
  */
+const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
 const { EventEmitter } = require('events');
@@ -92,7 +95,17 @@ class Updater extends EventEmitter {
       const zipRes = await this.fetch(u.zip);
       if (!zipRes.ok) throw new Error(`HTTP ${zipRes.status} khi tải zip`);
       const buf = Buffer.from(await zipRes.arrayBuffer());
-      const dir = this.install(buf, remote.version);
+      let dir;
+      try {
+        dir = this.install(buf, remote.version);
+      } catch (e) {
+        if (e.untrusted) {
+          this.log('[cập nhật] TỪ CHỐI bản không có chữ ký hợp lệ:', e.message);
+          this.emit('state', { state: 'untrusted', version: remote.version, current, message: e.message });
+          return;
+        }
+        throw e;
+      }
       this.log(`[cập nhật] đã cài core ${remote.version} vào ${dir}`);
       this.cleanup(dir);
       this.emit('state', { state: 'ready', version: remote.version, notes: remote.notes || '' });
@@ -126,10 +139,45 @@ class Updater extends EventEmitter {
       fs.rmSync(staging, { recursive: true, force: true });
       throw new Error('Gói tải về không có core/ hợp lệ');
     }
+    try {
+      this.verify(staging, meta);
+    } catch (e) {
+      fs.rmSync(staging, { recursive: true, force: true });
+      throw e;
+    }
     const final = path.join(this.root, meta.version || version);
     fs.rmSync(final, { recursive: true, force: true });
     fs.renameSync(staging, final);
     return final;
+  }
+
+  /** Kiểm chữ ký + mã băm của core vừa bung. Ném lỗi (untrusted) nếu sai. */
+  verify(dir, meta) {
+    const key = this.cfg.publicKey;
+    if (!key) return; // bản chạy thử chưa có khoá
+    const bad = (m) => Object.assign(new Error(m), { untrusted: true });
+    let manifestRaw, sig;
+    try {
+      manifestRaw = fs.readFileSync(path.join(dir, 'manifest.json'));
+      sig = Buffer.from(fs.readFileSync(path.join(dir, 'manifest.sig'), 'utf8').trim(), 'base64');
+    } catch { throw bad('thiếu manifest/chữ ký'); }
+    let ok = false;
+    try { ok = crypto.verify(null, manifestRaw, crypto.createPublicKey(key), sig); } catch { ok = false; }
+    if (!ok) throw bad('chữ ký không khớp');
+    const manifest = JSON.parse(manifestRaw.toString('utf8'));
+    if (manifest.version !== meta.version) throw bad('phiên bản trong chữ ký khác version.json');
+    const listed = new Set(Object.keys(manifest.files || {}));
+    const walk = (d) => fs.readdirSync(d).flatMap((n) => {
+      const f = path.join(d, n);
+      return fs.statSync(f).isDirectory() ? walk(f) : [path.relative(dir, f).split(path.sep).join('/')];
+    });
+    for (const rel of walk(dir)) {
+      if (rel === 'manifest.json' || rel === 'manifest.sig' || rel.endsWith('.DS_Store')) continue;
+      const h = crypto.createHash('sha256').update(fs.readFileSync(path.join(dir, rel))).digest('hex');
+      if (manifest.files[rel] !== h) throw bad(`file lạ hoặc bị sửa: ${rel}`);
+      listed.delete(rel);
+    }
+    if (listed.size) throw bad(`thiếu file: ${[...listed][0]}`);
   }
 
   /** Giữ lại bản đang dùng + 1 bản trước để lùi lại nếu cần. */
