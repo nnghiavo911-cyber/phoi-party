@@ -24,6 +24,7 @@ jobs:
           node-version: 20
       - run: npm install --no-audit --no-fund
       - name: Build & publish
+        shell: bash
         run: npx electron-builder --publish always -c.publish.provider=github
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
