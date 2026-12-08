@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+  <meta name="theme-color" content="#0e0d0c" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Phổi Party</title>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="icon.svg" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app" id="app" data-station="smoke">
+    <header class="topbar">
+      <div class="brand"><span class="brand-mark" aria-hidden="true"></span>Phổi<em>Party</em></div>
+
+      <nav class="stations" role="tablist" aria-label="Trạm">
+        <button role="tab" data-go="smoke" class="tab is-on"><span>🚬</span><b>Khói</b></button>
+        <button role="tab" data-go="oxygen" class="tab"><span>🫁</span><b>Oxi</b></button>
+        <button role="tab" data-go="balloon" class="tab"><span>🎈</span><b>Bóng</b></button>
+      </nav>
+
+      <div class="top-actions">
+        <button class="update-pill" id="updatePill" hidden></button>
+        <button class="icon-btn" id="micBtn" title="Thổi vào micro thay cho giữ nút">
+          <svg viewBox="0 0 24 24"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0M12 17v4m-3 0h6"/></svg>
+          <i class="mic-level" id="micLevel"></i>
+        </button>
+        <button class="icon-btn" id="soundBtn" title="Âm thanh">
+          <svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4Zm12.5-.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>
+        </button>
+        <button class="people-toggle" id="peopleToggle" title="Người trong mạng"><span id="peopleCount">1</span> 👥</button>
+        <button class="me-btn" id="meBtn" title="Hồ sơ & cài đặt"><span id="meAvatar">🙂</span></button>
+      </div>
+    </header>
+
+    <main class="stage" id="stage">
+      <canvas id="fx"></canvas>
+
+      <div class="hud">
+        <div class="station-head">
+          <h1 id="stTitle">Khói</h1>
+          <p id="stHint">Giữ nút để rít, thả ra để nhả khói.</p>
+          <div class="station-controls" id="stControls"></div>
+        </div>
+
+        <div class="lung" aria-label="Phổi">
+          <div class="lung-bar"><i id="lungFill"></i></div>
+          <span id="lungLabel">Phổi</span>
+        </div>
+
+        <div class="stats" id="stStats"></div>
+      </div>
+
+      <div class="dock">
+        <div class="target" id="targetChip" hidden>
+          <span class="target-label">Gửi tới</span>
+          <span class="target-who" id="targetWho"></span>
+          <button class="target-x" id="targetClear" aria-label="Bỏ chọn">×</button>
+        </div>
+        <div class="dock-row">
+          <button class="ghost-btn" id="secondaryBtn"></button>
+          <button class="hold" id="holdBtn" aria-label="Giữ">
+            <span class="hold-ring"></span>
+            <span class="hold-core"><b id="holdLabel">GIỮ</b><small>hoặc Space</small></span>
+          </button>
+          <button class="ghost-btn accent" id="sendBtn" disabled></button>
+        </div>
+      </div>
+
+      <div class="toasts" id="toasts"></div>
+      <div class="conn" id="conn" hidden>Đang kết nối lại…</div>
+    </main>
+
+    <aside class="people" id="people">
+      <div class="people-head">
+        <h2>Trong mạng</h2>
+        <button class="all-btn" id="allBtn" title="Gửi cho mọi người">Mọi người</button>
+      </div>
+      <ul class="people-list" id="peopleList"></ul>
+
+      <div class="invite">
+        <p class="invite-title">Mời điện thoại / máy chưa cài</p>
+        <p class="invite-sub">Cùng Wi‑Fi, mở trình duyệt và vào:</p>
+        <div class="invite-url" id="inviteUrl">—</div>
+        <img class="invite-qr" id="inviteQr" alt="Mã QR" hidden />
+        <form class="add-peer" id="addPeer">
+          <input id="addPeerInput" placeholder="Không tự thấy? Nhập IP máy kia" autocomplete="off" />
+          <button>Nối</button>
+        </form>
+      </div>
+    </aside>
+  </div>
+
+  <dialog class="sheet" id="meSheet">
+    <form method="dialog" class="sheet-body" id="meForm">
+      <h2>Bạn là ai?</h2>
+      <label class="field"><span>Tên hiển thị</span><input id="meName" maxlength="24" required /></label>
+      <div class="field"><span>Hình đại diện</span><div class="avatars" id="avatarGrid"></div></div>
+      <div class="about">
+        <div><span>Phiên bản</span><b id="aboutVersion">—</b></div>
+        <div><span>Máy này</span><b id="aboutHost">—</b></div>
+        <label class="repo-field"><span>Repo GitHub để tự cập nhật</span>
+          <span class="repo-row"><input id="repoInput" placeholder="ten-tai-khoan/phoi-party" autocomplete="off" spellcheck="false" /><button type="button" id="repoSave">Lưu</button></span></label>
+        <button type="button" class="link-btn" id="checkUpdateBtn">Kiểm tra cập nhật</button>
+      </div>
+      <button class="primary" value="ok">Xong</button>
+    </form>
+  </dialog>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
