@@ -1,13 +1,13 @@
 {
- "version": "1.1.0",
+ "version": "1.1.1",
  "files": {
   "assets/tray.png": "e0bb82461e9f182b47b64073a23704775a6b14de91ce645fd4c7b58732c0eaef",
   "assets/tray@2x.png": "5ebe47c879702e84a1ebfd97913705895a92a6ed59a2e36d034d44433a18f37a",
   "assets/trayTemplate.png": "b1368b7f574a4a8b241a528137c392ff439b524f499cf600ca012ab2e05ca9d6",
   "assets/trayTemplate@2x.png": "7f0c1d8a349b3d568c2cc8a4c1e942c27b104ce80be4241edf10460c7998da48",
   "desktop.js": "c6da2c1b7483e402f8d5d14807b53047d717f4e6fbc77924c30c5c39545bb63b",
-  "server.js": "0d7ad14a7ba622164b417a4f96f9b50d41e0d76acd2b7f1e69a3bf5a55f786a4",
-  "version.json": "4662ac3d37aa9c8e7f6f9b3a818801aabf2abcf4444ac60d56b3c12f50563274",
+  "server.js": "9351dc85ba99bc6dafcfd8cb9432f514e20d00ce16d4d435d3434f4d4fab3bd5",
+  "version.json": "1b80c7a2f6cde5341ebf3a5f986b99df9b08820d89e4f12be9a4d7bfb2dfb236",
   "web/desk/desk.css": "0e6951e3b5f8052d9ae7f31b69ec9966736f28851aca4804617d62359754d909",
   "web/desk/desk.js": "a95838acb45c600a9ca63bdff0445aac847996ea645756f75052b20c509a0abb",
   "web/desk.html": "1ab69e4841a15da449868cf88bf58e99c49867ff0dba30568ad2e615053229f0",
