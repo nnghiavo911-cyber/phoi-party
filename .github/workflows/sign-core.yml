@@ -1,0 +1,76 @@
+# Tự ký & phát hành core mỗi khi bạn sửa file trong core/ trên GitHub.
+# - Chưa tăng số version  -> tự tăng thêm 1 (1.1.0 -> 1.1.1)
+# - Đã tự tăng version     -> giữ nguyên số bạn đặt
+# Sau đó ký bằng khoá trong Secret PHOI_SIGNING_KEY và đẩy lại -> mọi máy tự cập nhật.
+name: Ký & phát hành core
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'core/**'
+      - '!core/manifest.json'
+      - '!core/manifest.sig'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sign-core
+  cancel-in-progress: false
+
+jobs:
+  sign:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Kiểm tra khoá ký
+        env:
+          KEY: ${{ secrets.PHOI_SIGNING_KEY }}
+        run: |
+          if [ -z "$KEY" ]; then
+            echo "::error::Chưa có Secret PHOI_SIGNING_KEY. Vào Settings → Secrets and variables → Actions để thêm."
+            exit 1
+          fi
+          printf '%s\n' "$KEY" > "$RUNNER_TEMP/signing-key.pem"
+
+      - name: Tăng version nếu chưa tăng
+        run: |
+          node -e "
+            const fs = require('fs');
+            const v = JSON.parse(fs.readFileSync('core/version.json', 'utf8'));
+            let signed = '';
+            try { signed = JSON.parse(fs.readFileSync('core/manifest.json', 'utf8')).version; } catch {}
+            if (v.version === signed) {
+              const [a, b, c] = v.version.split('.').map(Number);
+              v.version = [a, b, c + 1].join('.');
+              fs.writeFileSync('core/version.json', JSON.stringify(v, null, 2) + '\n');
+              console.log('Tự tăng lên', v.version);
+            } else {
+              console.log('Giữ version bạn đặt:', v.version);
+            }
+          "
+
+      - name: Ký core
+        run: PHOI_SIGNING_KEY="$RUNNER_TEMP/signing-key.pem" node scripts/sign-core.js
+
+      - name: Đẩy bản đã ký
+        run: |
+          V=$(node -p "require('./core/version.json').version")
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add core
+          git diff --cached --quiet && { echo "Không có gì thay đổi"; exit 0; }
+          git commit -m "core $V (tự ký)"
+          git push
+          echo "### ✓ Đã phát hành core $V — các máy sẽ tự cập nhật trong vài phút" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Xoá khoá tạm
+        if: always()
+        run: rm -f "$RUNNER_TEMP/signing-key.pem"
